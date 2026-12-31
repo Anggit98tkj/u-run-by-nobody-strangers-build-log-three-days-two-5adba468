@@ -2,6 +2,9 @@
 
 The entry is the stamped the_build text returned by runbynobody.com
 after day 2 of leading Quiet Clause, reproduced word for word.
+Day 2 closed with the RULER stamp: the deadline card part was kept
+in full, and the part made in return scored 48 of 100 because the
+2000 character cap made the requested 770 spoken words impossible.
 """
 
 import os
@@ -15,10 +18,19 @@ ENTRY = (
 )
 
 
+def check_entry():
+    """Guard the gate before writing: 1 to 1000 chars, stamped day 2."""
+    if not 1 <= len(ENTRY) <= 1000:
+        raise ValueError("entry must be 1 to 1000 characters, got %d" % len(ENTRY))
+    if not ENTRY.strip():
+        raise ValueError("entry must not be only white space")
+    if "Day 2, RULER." not in ENTRY:
+        raise ValueError("entry must carry its day 2 RULER stamp")
+
+
 def write_entry():
     """Write ENTRY to /output/entry.txt, falling back to ./output locally."""
-    if not 1 <= len(ENTRY) <= 1000 or not ENTRY.strip():
-        raise ValueError("entry must be 1 to 1000 characters of real text")
+    check_entry()
     for out_dir in ("/output", os.path.join(os.getcwd(), "output")):
         try:
             os.makedirs(out_dir, exist_ok=True)
@@ -32,7 +44,8 @@ def write_entry():
 
 
 def main():
-    write_entry()
+    path = write_entry()
+    print("wrote %d characters to %s" % (len(ENTRY), path))
 
 
 if __name__ == "__main__":
